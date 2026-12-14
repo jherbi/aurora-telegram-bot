@@ -1,0 +1,67 @@
+name: Aurora alert
+ 
+on:
+  schedule:
+    - cron: "0 17 * * *"        # 18:00 Polish winter time (17:00 UTC) - evening report
+    - cron: "0 19,21,23 * * *"  # 20:00, 22:00, 00:00 Polish winter time - alert checks
+  workflow_dispatch:            # manual run from the Actions tab
+    inputs:
+      mode:
+        description: "Run mode"
+        type: choice
+        options: [report, alert]
+        default: report
+ 
+permissions:
+  contents: write  # needed to commit state.json after an alert
+ 
+concurrency:
+  group: aurora    # never run two jobs at once, so state.json is not overwritten
+  cancel-in-progress: false
+ 
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+ 
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+ 
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+ 
+      - name: Choose mode
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "0 17 * * *" ]; then
+            echo "mode=report" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=alert" >> "$GITHUB_OUTPUT"
+          fi
+ 
+      - name: Run aurora bot
+        run: python aurora.py --mode ${{ steps.mode.outputs.mode }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+ 
+      - name: Save alert state
+        if: steps.mode.outputs.mode == 'alert'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state.json
+          if git diff --cached --quiet; then
+            echo "State unchanged"
+          else
+            git commit -m "Update alert state"
+            git push
+          fi
+ 
