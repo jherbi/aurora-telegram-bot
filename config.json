@@ -5,6 +5,10 @@
   "timezone": "Europe/Warsaw",
   "night_start_hour": 20,
   "night_end_hour": 2,
+  "kp_possible": 5,
+  "kp_high": 6,
+  "cloud_max_possible": 60,
+  "cloud_max_high": 40,
   "kp_forecast_url": "https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json",
   "weather_url": "https://api.open-meteo.com/v1/forecast"
 }
