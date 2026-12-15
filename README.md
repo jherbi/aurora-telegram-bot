@@ -1,7 +1,7 @@
 # Aurora alert bot for Telegram group
 
 A small Python bot that checks every evening whether the northern lights might be visible
-over Piła, Poland, and posts the result to a Telegram group. It runs on GitHub Actions.
+over Piła, Poland, and posts the result to a Telegram group. It runs on GitHub Actions trigerred by cron-job.org schedule.
 
 ## What it does
 
@@ -9,7 +9,10 @@ over Piła, Poland, and posts the result to a Telegram group. It runs on GitHub 
 - **"Go outside!" alert (20:00, 22:00, 00:00):** sent only when the chance is high, at most once per night
 
 ![Evening report](images/01_telegram_screen.jpeg)
+*Telegram app example message screenshot*
 
+![Cron schedule](images/02_cron_schedule.jpg)
+*cron-job.org schedule*
 
 ## How it works
 
@@ -58,7 +61,7 @@ On GitHub, the same two values are stored as repository secrets
 
 ## Tech stack
 
-Python (requests), NOAA SWPC and Open-Meteo APIs, Telegram Bot API, GitHub Actions
+Python (requests), NOAA SWPC and Open-Meteo APIs, Telegram Bot API, GitHub Actions, cron-job.org
 
 ## Further development
 - Implement visual interpretation of report values (icons, graph, chart)
